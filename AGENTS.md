@@ -9,12 +9,13 @@
 ## Repo Rules
 
 <!-- yoked:shared:repo-rules:begin -->
-AI review: `NEUTRAL` = merge-allowed (incl. outages; retry when practical). Missing/skipped/cancelled ≠ `NEUTRAL`.
+AI review: `NEUTRAL` = merge-allowed (incl outages; retry when practical). Missing/skipped/cancelled ≠ `NEUTRAL`.
 Tiers (PR `Notes`; rules=Standard): **Trivial** (docs/config/copy/single-file, no behavior/contract/data/auth/migration impact; agent-instruction surfaces never Trivial): open ready, skip `/review`, touched-file checks, arm auto-merge, record state, stop. **Standard**: default behavior change, affected checks. **High-risk**: auth/permissions/PII/migrations/API contracts/concurrency/shared state; full suite + boundary evidence.
 
 PR/merge:
+
 - `.worktrees/` branches only; never push `main`, `--no-verify`, `LEFTHOOK=0`, `LEFTHOOK_EXCLUDE`, or `git reset --hard`; force-push non-default only.
-- Run tier checks before push—batch in one command (e.g. `pnpm typecheck && pnpm exec biome check <files>`) once before commit/PR (pre-commit runs staged Biome). Fix small blockers; else check `origin/main`, report, tag `base-red inherited`.
+- Run tier checks before push—batch in one command (eg `pnpm typecheck && pnpm exec biome check <files>`) once before commit/PR (pre-commit runs staged Biome). Fix small blockers; else check `origin/main`, report, tag `base-red inherited`.
 - Linear issue required (except `AGENTS.md`, docs, typo/config, repo addendum). Title: `<LINEAR-ID>: <imperative>` (or `<artifact>: ...`, no Conventional Commits). Body: `Linear`, `What Changed`, `Why`, `Validation`, `Notes`. Base: `main`.
 - Standard/High-risk: open **draft**, tier checks, comment `/review`, fix valid findings, mark Ready, `gh pr merge --auto --squash --delete-branch` (no `auto-merge` label).
 - Wait for CI + internal `AI Code Review` (don't wait on external AI; assess if posted). Human approval optional; `CHANGES_REQUESTED` blocks—fix or park draft + blocker/question.
