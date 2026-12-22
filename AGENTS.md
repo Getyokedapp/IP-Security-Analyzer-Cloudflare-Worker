@@ -10,7 +10,7 @@
 
 <!-- yoked:shared:repo-rules:begin -->
 AI review: `NEUTRAL` = merge-allowed (incl outages; retry when practical). Missing/skipped/cancelled ≠ `NEUTRAL`.
-Tiers (PR `Notes`; rules=Standard): **Trivial** (docs/config/copy/single-file, no behavior/contract/data/auth/migration impact; agent-instruction surfaces never Trivial): open ready, skip `/review`, touched-file checks, arm auto-merge, record state, stop. **Standard**: default behavior change, affected checks. **High-risk**: auth/permissions/PII/migrations/API contracts/concurrency/shared state; full suite + boundary evidence.
+Tiers (PR `Notes`; rules=Standard): **Trivial** (docs/config/copy/single-file, no behavior/contract/data/auth/migration impact; agent-instruction surfaces never Trivial): open **draft**, touched-file checks, mark Ready (auto-reviews + arms auto-merge), record state, stop. **Standard**: default behavior change, affected checks. **High-risk**: auth/permissions/PII/migrations/API contracts/concurrency/shared state; full suite + boundary evidence.
 
 PR/merge:
 
@@ -18,7 +18,7 @@ PR/merge:
 - Run tier checks before push—batch in one command (eg `pnpm typecheck && pnpm exec biome check <files>`) once before commit/PR (pre-commit runs staged Biome). Fix small blockers; else check `origin/main`, report, tag `base-red inherited`.
 - Self-review `git diff main...HEAD` before pushing: (1) every `await`/`try`/`catch` logs or propagates errors and preserves cleanup/telemetry in `finally`; (2) validate null/empty/integer/unicode (`Array.from` vs `.slice`), `\s+` splits, and `path.relative` bounds; (3) grep sibling callers, comments, and `README.md` for partial refactors; (4) never loosen test assertions (`toBeGreaterThanOrEqual`, wider regex) or test helpers instead of the wired path; (5) verify workflow/shell/Terraform safety (`persist-credentials: false`, `push`/`workflow_dispatch` parity, temp cleanup, `prevent_destroy`/IAM).
 - Linear issue required (except `AGENTS.md`, docs, typo/config, repo addendum). Title: `<LINEAR-ID>: <imperative>` (or `<artifact>: ...`, no Conventional Commits). Body: `Linear`, `What Changed`, `Why`, `Validation`, `Notes`. Base: `main`.
-- Standard/High-risk: open **draft**, tier checks, comment `/review`, fix valid findings, mark Ready, `gh pr merge --auto --squash --delete-branch` (no `auto-merge` label).
+- Standard/High-risk: open **draft**, tier checks, mark Ready once validation passes (auto-triggers `AI Code Review` on ready/push; only comment `/review` on drafts or `/review force` to retry), address review findings, ensure `gh pr merge --auto --squash --delete-branch` (no `auto-merge` label).
 - Wait for CI + internal `AI Code Review` (don't wait on external AI; assess if posted). Human approval optional; `CHANGES_REQUESTED` blocks—fix or park draft + blocker/question.
 - Reply (`fixed`/`addressed` + `✔`, or `false positive`/`not applicable`/`by design`/`won't fix` + `✖`) before resolving threads. See `yoked-pr-workflow` (Fix PR, etiquette, stuck PRs, `.agents/state/<topic>/current.md`).
 - Never merge failing/pending required checks or admin bypass. Author owns merge; done on `MERGED` (or armed on green for Trivial).
